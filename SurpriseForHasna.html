@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surprise for Hasna 🎉</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+body{margin:0;overflow:hidden;background:#0a0a0a;font-family:'Press Start 2P',cursive;}
+#bigText{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+color:#ff6b6b;font-size:5rem;text-shadow:0 0 10px #fff,0 0 20px #ff0,0 0 30px #f0f,0 0 50px #ff6b6b;
+z-index:5;pointer-events:none;white-space:nowrap;text-align:center;}
+button.surprise{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);
+background:linear-gradient(45deg,#ff6b6b,#f0f,#ff0,#ff6b6b);color:white;border:none;
+padding:18px 40px;border-radius:25px;font-size:1.2rem;cursor:pointer;font-weight:bold;
+text-shadow:0 0 10px #fff,0 0 20px #ff0,0 0 30px #f0f,0 0 40px #ff6b6b;
+box-shadow:0 0 20px #ff6b6b,0 0 40px #f0f,0 0 60px #ff0;
+transition:0.3s ease-in-out;animation:pulse 1.6s infinite;opacity:0;transform:scale(0.7);}
+button.surprise.show{opacity:1;transform:scale(1);}
+button.surprise:hover{box-shadow:0 0 40px #fff,0 0 60px #ff0,0 0 80px #f0f;transform:scale(1.05);}
+@keyframes pulse{0%{transform:scale(0.98)}50%{transform:scale(1.02)}100%{transform:scale(0.98)}}
+canvas{display:block;position:fixed;top:0;left:0;z-index:1;}
+</style>
+</head>
+<body>
+<div id="bigText">I MISS YOU 💌</div>
+<button class="surprise" id="surpriseBtn">Click for a Magical Surprise! 💖</button>
+<canvas id="webglCanvas"></canvas>
+
+<!-- Audio عيد ميلاد -->
+<audio id="birthdayAudio" autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1a3f1bfa64.mp3?filename=happy-birthday-126486.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="clickSound"><source src="https://freesound.org/data/previews/341/341695_6245702-lq.mp3" type="audio/mpeg"></audio>
+<audio id="heartClick"><source src="https://freesound.org/data/previews/174/174027_2193260-lq.mp3" type="audio/mpeg"></audio>
+<audio id="candleBlow"><source src="https://freesound.org/data/previews/335/335908_3248244-lq.mp3" type="audio/mpeg"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script>
+const surpriseBtn=document.getElementById('surpriseBtn');
+const clickSound=document.getElementById('clickSound');
+setTimeout(()=>{surpriseBtn.classList.add('show');},1500);
+surpriseBtn.addEventListener('click',()=>{
+  clickSound.play();
+  document.getElementById('candleBlow').play();
+  const msg=document.createElement('div');
+  msg.innerHTML="💌 I miss you, Hasna! Every moment without you is magical 💖";
+  Object.assign(msg.style,{
+    position:'fixed',top:'50%',left:'50%',transform:'translate(-50%,-50%)',
+    padding:'25px 45px',fontSize:'2rem',color:'#ff6b6b',
+    textShadow:'0 0 10px #fff,0 0 20px #ff0,0 0 30px #f0f,0 0 50px #ff6b6b',
+    border:'3px solid #ff6b6b',borderRadius:'30px',background:'rgba(0,0,0,0.6)',zIndex:'10'
+  });
+  document.body.appendChild(msg);
+  setTimeout(()=>{msg.remove();},6000);
+});
+
+// Three.js 3D Heart + Particles
+const canvas=document.getElementById('webglCanvas');
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+camera.position.z=55;
+const renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+let particleCount=3200;
+const geometry=new THREE.BufferGeometry();
+const positions=new Float32Array(particleCount*3);
+for(let i=0;i<particleCount;i++){
+  let theta=Math.random()*Math.PI*2;
+  let phi=Math.random()*Math.PI;
+  let r=12+Math.random()*12;
+  positions[i*3]=r*Math.sin(phi)*Math.cos(theta);
+  positions[i*3+1]=r*Math.sin(phi)*Math.sin(theta);
+  positions[i*3+2]=r*Math.cos(phi);
+}
+geometry.setAttribute('position', new THREE.BufferAttribute(positions,3));
+const material=new THREE.PointsMaterial({color:0xff6b6b,size:0.45,transparent:true,opacity:0.9});
+const pointCloud=new THREE.Points(geometry,material);
+scene.add(pointCloud);
+
+function animate(){requestAnimationFrame(animate);
+  pointCloud.rotation.y+=0.0025;
+  pointCloud.rotation.x+=0.0012;
+  renderer.render(scene,camera);
+}
+animate();
+
+canvas.addEventListener('click',()=>{
+  document.getElementById('heartClick').play();
+  document.getElementById('candleBlow').play();
+  for(let i=0;i<60;i++){
+    const div=document.createElement('div');
+    div.style.position='fixed';div.style.width='7px';div.style.height='7px';
+    div.style.background='#ff6b6b';div.style.borderRadius='50%';
+    div.style.left=(window.innerWidth/2+Math.random()*110-55)+'px';
+    div.style.top=(window.innerHeight/2+Math.random()*110-55)+'px';
+    div.style.zIndex='10';div.style.opacity='1';
+    document.body.appendChild(div);
+    let top=parseFloat(div.style.top);
+    let id=setInterval(()=>{top-=2;div.style.top=top+'px';if(top<−20){div.remove();clearInterval(id);}},16);
+  }
+});
+
+const neonLinesCanvas=document.createElement('canvas');
+document.body.appendChild(neonLinesCanvas);
+neonLinesCanvas.style.position='fixed';
+neonLinesCanvas.style.top='0';
+neonLinesCanvas.style.left='0';
+neonLinesCanvas.width=window.innerWidth;
+neonLinesCanvas.height=window.innerHeight;
+const nctx=neonLinesCanvas.getContext('2d');
+let mouseX=window.innerWidth/2,mouseY=window.innerHeight/2;
+document.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY;});
+function drawNeonLines(){
+  nctx.clearRect(0,0,neonLinesCanvas.width,neonLinesCanvas.height);
+  for(let i=0;i<28;i++){
+    nctx.strokeStyle=`rgba(${Math.floor(Math.random()*255)},${Math.floor(Math.random()*255)},255,0.45)`;
+    nctx.beginPath();
+    nctx.moveTo(mouseX+Math.random()*350-175,mouseY+Math.random()*350-175);
+    nctx.lineTo(mouseX+Math.random()*650-325,mouseY+Math.random()*650-325);
+    nctx.stroke();
+  }
+  requestAnimationFrame(drawNeonLines);
+}
+drawNeonLines();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  neonLinesCanvas.width=window.innerWidth;
+  neonLinesCanvas.height=window.innerHeight;
+});
+</script>
+</body>
+</html>
